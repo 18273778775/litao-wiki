@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黎滔 · 老天最爱的崽</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #0a0a0a;
+            color: #0f0;
+            line-height: 1.5;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .main-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: #111;
+            border-right: 1px solid #0f0;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .sidebar h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #0f0;
+            text-align: center;
+        }
+        
+        .nav-menu {
+            list-style: none;
+        }
+        
+        .nav-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .nav-item:hover {
+            background-color: rgba(0, 255, 0, 0.1);
+        }
+        
+        .nav-item.active {
+            background-color: rgba(0, 255, 0, 0.2);
+            border-left: 3px solid #0f0;
+        }
+        
+        .nav-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .content-area {
+            margin-left: 250px;
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .terminal-container {
+            background-color: rgba(10, 10, 10, 0.9);
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .terminal-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #0f0;
+        }
+        
+        .terminal-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: #0f0;
+        }
+        
+        .terminal-prompt {
+            color: #0f0;
+            font-weight: bold;
+        }
+        
+        .terminal-line {
+            margin-bottom: 10px;
+            display: flex;
+        }
+        
+        .terminal-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background-color: #0f0;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        
+        .command-output {
+            margin-left: 20px;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            color: #0f0;
+        }
+        
+        .command-output h2 {
+            color: #0f0;
+            margin: 15px 0 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .command-output h3 {
+            color: #0f0;
+            margin: 10px 0;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .command-output table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        .command-output table, .command-output th, .command-output td {
+            border: 1px solid #333;
+        }
+        
+        .command-output th, .command-output td {
+            padding: 8px;
+            text-align: left;
+            color: #0f0;
+        }
+        
+        .command-output th {
+            background-color: rgba(0, 255, 0, 0.1);
+            font-weight: bold;
+        }
+        
+        .command-output a {
+            color: #0ff;
+            text-decoration: none;
+        }
+        
+        .command-output a:hover {
+            text-decoration: underline;
+        }
+        
+        .command-output .highlight {
+            color: #0f0;
+            font-weight: bold;
+        }
+        
+        .command-output .quote {
+            font-style: italic;
+            color: #0f0;
+            margin-top: 15px;
+            border-left: 3px solid #0f0;
+            padding-left: 10px;
+        }
+        
+        .contact-info {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #0f0;
+        }
+        
+        .contact-item {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .contact-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .command-list {
+            margin-left: 20px;
+            margin-bottom: 15px;
+            color: #0f0;
+        }
+        
+        .command-list-item {
+            margin-bottom: 5px;
+        }
+        
+        .command-list-item code {
+            background-color: rgba(0, 255, 0, 0.1);
+            padding: 2px 5px;
+            border-radius: 3px;
+            color: #0f0;
+        }
+        
+        .terminal-input {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            position: sticky;
+            bottom: 0;
+            background-color: rgba(10, 10, 10, 0.9);
+            padding: 10px 0;
+            border-top: 1px solid #333;
+        }
+        
+        .terminal-input input {
+            background: transparent;
+            border: none;
+            color: #0f0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            outline: none;
+            flex-grow: 1;
+        }
+        
+        .terminal-input input::placeholder {
+            color: rgba(0, 255, 0, 0.5);
+        }
+        
+        .project-link {
+            color: #0ff;
+            text-decoration: none;
+        }
+        
+        .project-link:hover {
+            text-decoration: underline;
+        }
+        
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        .terminal-window {
+            background-color: #000;
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .typing-command {
+            color: #0f0;
+            margin-bottom: 10px;
+            min-height: 24px;
+        }
+        
+        .typing-command::before {
+            content: "litao@digital-brutalism:~$";
+            color: #0f0;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .typing-text {
+            display: inline-block;
+        }
+        
+        .typing-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background-color: #0f0;
+            animation: blink 1s infinite;
+            margin-left: 2px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .content-area {
+                margin-left: 200px;
+            }
+            
+            .terminal-header h1 {
+                font-size: 20px;
+            }
+            
+            .command-output {
+                margin-left: 10px;
+            }
+            
+            .command-list {
+                margin-left: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="sidebar">
+            <h2>数字AI系统 v1.0</h2>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="basic">
+                    <i class="fas fa-user"></i>
+                    <span>01/ 基本信息</span>
+                </li>
+                <li class="nav-item" data-page="services">
+                    <i class="fas fa-cogs"></i>
+                    <span>02/ 可提供服务</span>
+                </li>
+                <li class="nav-item" data-page="background">
+                    <i class="fas fa-history"></i>
+                    <span>03/ 深度介绍</span>
+                </li>
+                <li class="nav-item" data-page="terminal">
+                    <i class="fas fa-terminal"></i>
+                    <span>04/ 终端模式</span>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="content-area">
+            <div class="terminal-container">
+                <div class="terminal-header">
+                    <h1>黎滔 · 老天最爱的崽</h1>
+                </div>
+                
+                <!-- 基本信息 -->
+                <div id="basic-content" class="page-content active">
+                    <div class="terminal-window">
+                        <div class="typing-command" data-command="$ cat 01_basic_info.txt">
+                            <span class="typing-text"></span>
+                            <span class="typing-cursor"></span>
+                        </div>
+                        <div class="command-output" style="display: none;">
+                            不追光，去成为光。<br><br>
+                            姓名 / 昵称：黎滔 / 老天最爱的崽<br>
+                            城市 / 地区：长沙<br>
+                            行业：自媒体<br>
+                            职业：研究生/个人开发者<br>
+                            MBTI：ESFJ（执政官）<br>
+                            星座：巨蟹<br>
+                            兴趣领域：AI Coding/虚拟人物MV创作/智能体/炼丹<br>
+                            成就事件：开发学术算法可视化应用/黎同学的AI工具库网站/视频添加静态和动态水印工具/音频分割AI对口型工具/prompt优化浏览器插件<br>
+                            价值提供：全面深度使用过市面上的AI产品，可提供相关需求的AI工具推荐，开发，MV视频创作
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 可提供服务 -->
+                <div id="services-content" class="page-content">
+                    <div class="terminal-window">
+                        <div class="typing-command" data-command="$ cat 02_services.txt">
+                            <span class="typing-text"></span>
+                            <span class="typing-cursor"></span>
+                        </div>
+                        <div class="command-output" style="display: none;">
+                            <h2>我能为你做什么</h2>
+                            <table>
+                                <tr>
+                                    <th>服务类别</th>
+                                    <th>交付形态</th>
+                                    <th>适用场景</th>
+                                </tr>
+                                <tr>
+                                    <td>AI 工具全流程落地</td>
+                                    <td>需求梳理 → 选型 → 定制开发 → 部署</td>
+                                    <td>学术/企业级 RAG、Agent、数字人</td>
+                                </tr>
+                                <tr>
+                                    <td>Prompt 工程工作坊</td>
+                                    <td>1-3 天线下/线上训练营</td>
+                                    <td>高校、企业大模型提效</td>
+                                </tr>
+                                <tr>
+                                    <td>工程造价 + AI 咨询</td>
+                                    <td>BIM+AI 自动化算量脚本</td>
+                                    <td>咨询 / 总包 / 造价事务所</td>
+                                </tr>
+                                <tr>
+                                    <td>数字人 MV 创作</td>
+                                    <td>虚拟偶像动捕、对口型、剪辑</td>
+                                    <td>校园/品牌 IP 宣传</td>
+                                </tr>
+                                <tr>
+                                    <td>B 站课程定制</td>
+                                    <td>GTJ2021 / GCCP6.0 / AI 工作流</td>
+                                    <td>在校生、转行者</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 深度介绍 -->
+                <div id="background-content" class="page-content">
+                    <div class="terminal-window">
+                        <div class="typing-command" data-command="$ cat 03_background.txt">
+                            <span class="typing-text"></span>
+                            <span class="typing-cursor"></span>
+                        </div>
+                        <div class="command-output" style="display: none;">
+                            <h2>深度介绍</h2>
+                            <h3>教育背景</h3>
+                            长沙理工大学 管理科学与工程硕士<br>
+                            研究方向：大模型在工程造价知识管理中的应用<br><br>
+                            
+                            <h3>AIGC 早期布道者</h3>
+                            23年成为国内首批AIGC知识库创作者<br>
+                            B站AI自媒体「老天最爱的崽」30w+播放<br>
+                            开源项目：学术算法可视化、AI工具库、Prompt优化插件<br><br>
+                            
+                            <h3>高光履历</h3>
+                            22 – 23 年<br>
+                            &nbsp;&nbsp;中建四局六公司 成本工程师<br>
+                            &nbsp;&nbsp;→ 负责项目全过程成本管控，累计金额 7.2 亿元<br><br>
+                            21 – 22 年<br>
+                            &nbsp;&nbsp;王老师工作室 年级组长<br>
+                            &nbsp;&nbsp;→ 带领16名学员完成工程造价项目<br><br>
+                            22 – 24 年<br>
+                            &nbsp;&nbsp;AI 自媒体「老天最爱的崽」<br>
+                            &nbsp;&nbsp;→ B 站 GTJ2021 系列 70 k+ 播放<br>
+                            &nbsp;&nbsp;→ 开源项目：学术算法可视化、AI工具库、Prompt优化插件<br><br>
+                            24 年 – now<br>
+                            &nbsp;&nbsp;长沙理工大学 管理科学与工程硕士<br>
+                            &nbsp;&nbsp;研究方向：大模型在工程造价知识管理中的应用
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 终端模式 -->
+                <div id="terminal-content" class="page-content">
+                    <div class="terminal-window">
+                        <div class="typing-command" data-command="$ ./start_interactive.sh">
+                            <span class="typing-text"></span>
+                            <span class="typing-cursor"></span>
+                        </div>
+                        <div class="command-output" style="display: none;">
+                            litao@digital-brutalism:~$ <span class="terminal-cursor"></span>
+                        </div>
+                        <div class="command-list" style="display: none;">
+                            <div class="command-list-item">可用命令: <code>help</code> | <code>about</code> | <code>skills</code> | <code>projects</code> | <code>contact</code></div>
+                        </div>
+                    </div>
+                    
+                    <div id="output-container"></div>
+                    
+                    <div class="terminal-input">
+                        <span class="terminal-prompt">litao@digital-brutalism:~$</span>
+                        <input type="text" id="command-input" placeholder="输入命令..." autofocus>
+                        <span class="terminal-cursor"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const pageContents = document.querySelectorAll('.page-content');
+            const commandInput = document.getElementById('command-input');
+            const outputContainer = document.getElementById('output-container');
+            
+            // 打字效果函数
+            function typeCommand(element, command, callback) {
+                const typingText = element.querySelector('.typing-text');
+                const typingCursor = element.querySelector('.typing-cursor');
+                let index = 0;
+                
+                typingText.textContent = '';
+                
+                function type() {
+                    if (index < command.length) {
+                        typingText.textContent += command.charAt(index);
+                        index++;
+                        setTimeout(type, 50); // 打字速度
+                    } else {
+                        // 打字完成后，隐藏光标，显示内容
+                        setTimeout(() => {
+                            typingCursor.style.display = 'none';
+                            if (callback) callback();
+                        }, 500);
+                    }
+                }
+                
+                type();
+            }
+            
+            // 显示页面内容
+            function showPageContent(pageElement) {
+                const typingCommand = pageElement.querySelector('.typing-command');
+                const commandOutput = pageElement.querySelector('.command-output');
+                const commandList = pageElement.querySelector('.command-list');
+                const command = typingCommand.getAttribute('data-command');
+                
+                // 重置状态
+                typingCommand.querySelector('.typing-cursor').style.display = 'inline-block';
+                if (commandOutput) commandOutput.style.display = 'none';
+                if (commandList) commandList.style.display = 'none';
+                
+                // 开始打字效果
+                typeCommand(typingCommand, command, () => {
+                    // 打字完成后显示内容
+                    if (commandOutput) {
+                        commandOutput.style.display = 'block';
+                        commandOutput.classList.add('fade-in');
+                    }
+                    if (commandList) {
+                        commandList.style.display = 'block';
+                        commandList.classList.add('fade-in');
+                    }
+                });
+            }
+            
+            // 导航切换功能
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const targetPage = this.getAttribute('data-page');
+                    
+                    // 更新导航激活状态
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 切换页面内容
+                    pageContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${targetPage}-content`) {
+                            content.classList.add('active');
+                            // 显示页面内容并触发打字效果
+                            showPageContent(content);
+                        }
+                    });
+                });
+            });
+            
+            // 命令处理函数
+            function processCommand(command) {
+                command = command.trim().toLowerCase();
+                let output = '';
+                
+                switch(command) {
+                    case 'help':
+                        output = `
+                            <div class="terminal-window fade-in">
+                                <div class="command-output">
+                                    <h2>可用命令</h2>
+                                    <div class="command-list-item"><code>help</code> - 显示所有可用命令</div>
+                                    <div class="command-list-item"><code>about</code> - 关于我的基本信息</div>
+                                    <div class="command-list-item"><code>skills</code> - 我能提供的服务</div>
+                                    <div class="command-list-item"><code>projects</code> - 我的项目展示</div>
+                                    <div class="command-list-item"><code>contact</code> - 联系方式</div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'about':
+                        output = `
+                            <div class="terminal-window fade-in">
+                                <div class="command-output">
+                                    <h2>基本信息</h2>
+                                    姓名 / 昵称：黎滔 / 老天最爱的崽<br>
+                                    城市 / 地区：长沙<br>
+                                    行业：自媒体<br>
+                                    职业：研究生/个人开发者<br>
+                                    MBTI：ESFJ（执政官）<br>
+                                    星座：巨蟹<br>
+                                    兴趣领域：AI Coding/虚拟人物MV创作/智能体/炼丹<br>
+                                    成就事件：开发学术算法可视化应用/黎同学的AI工具库网站/视频添加静态和动态水印工具/音频分割AI对口型工具/prompt优化浏览器插件<br>
+                                    价值提供：全面深度使用过市面上的AI产品，可提供相关需求的AI工具推荐，开发，MV视频创作
+                                </div>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'skills':
+                        output = `
+                            <div class="terminal-window fade-in">
+                                <div class="command-output">
+                                    <h2>我能为你做什么</h2>
+                                    <table>
+                                        <tr>
+                                            <th>服务类别</th>
+                                            <th>交付形态</th>
+                                            <th>适用场景</th>
+                                        </tr>
+                                        <tr>
+                                            <td>AI 工具全流程落地</td>
+                                            <td>需求梳理 → 选型 → 定制开发 → 部署</td>
+                                            <td>学术/企业级 RAG、Agent、数字人</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Prompt 工程工作坊</td>
+                                            <td>1-3 天线下/线上训练营</td>
+                                            <td>高校、企业大模型提效</td>
+                                        </tr>
+                                        <tr>
+                                            <td>工程造价 + AI 咨询</td>
+                                            <td>BIM+AI 自动化算量脚本</td>
+                                            <td>咨询 / 总包 / 造价事务所</td>
+                                        </tr>
+                                        <tr>
+                                            <td>数字人 MV 创作</td>
+                                            <td>虚拟偶像动捕、对口型、剪辑</td>
+                                            <td>校园/品牌 IP 宣传</td>
+                                        </tr>
+                                        <tr>
+                                            <td>B 站课程定制</td>
+                                            <td>GTJ2021 / GCCP6.0 / AI 工作流</td>
+                                            <td>在校生、转行者</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'projects':
+                        output = `
+                            <div class="terminal-window fade-in">
+                                <div class="command-output">
+                                    <h2>开源 / 商业项目一览</h2>
+                                    <table>
+                                        <tr>
+                                            <th>项目名称</th>
+                                            <th>关键词</th>
+                                            <th>链接</th>
+                                        </tr>
+                                        <tr>
+                                            <td>黎同学的 AI 工具库</td>
+                                            <td>Next.js + OpenAI + 可视化图表</td>
+                                            <td><a href="https://github.com/litao-tools" target="_blank" class="project-link">GitHub</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>PromptPilot 插件</td>
+                                            <td>浏览器实时提示词优化</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>数字人 MV《虚拟IP林溪MV》</td>
+                                            <td>虚拟歌手 +歌曲+对口型+场景搭建</td>
+                                            <td><a href="https://www.bilibili.com/video/BV1yK411x7ct" target="_blank" class="project-link">B 站</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>BIM-AI 算量脚本</td>
+                                            <td>GTJ2021 API + Python 自动提量</td>
+                                            <td>私有仓库，可授权</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'contact':
+                        output = `
+                            <div class="terminal-window fade-in">
+                                <div class="command-output">
+                                    <h2>联系我</h2>
+                                    <div class="contact-info">
+                                        <div class="contact-item">
+                                            <i class="fab fa-weixin"></i>
+                                            <span>微信：18273778775（请备注"姓名"）</span>
+                                        </div>
+                                        <div class="contact-item">
+                                            <i class="fas fa-envelope"></i>
+                                            <span>邮箱：2499574572@qq.com</span>
+                                        </div>
+                                        <div class="contact-item">
+                                            <i class="fab fa-bilibili"></i>
+                                            <span>B 站：<a href="https://space.bilibili.com/434124126?spm_id_from=333.1007.0.0" target="_blank">@阿拉斯加的吉吉国王</a></span>
+                                        </div>
+                                        <div class="contact-item">
+                                            <i class="fab fa-github"></i>
+                                            <span>GitHub：<a href="https://github.com/18273778775" target="_blank">@18273778775</a></span>
+                                        </div>
+                                    </div>
+                                    <div class="quote">
+                                        把混凝土的严谨与 AI 的想象力，一起浇筑成下一件作品。
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                        
+                    default:
+                        output = `
+                            <div class="terminal-window fade-in">
+                                <div class="command-output">
+                                    <div>命令未找到: ${command}</div>
+                                    <div>输入 <code>help</code> 查看可用命令</div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                }
+                
+                return output;
+            }
+            
+            // 处理输入命令（仅在终端模式下）
+            if (commandInput) {
+                commandInput.addEventListener('keydown', function(event) {
+                    if (event.key === 'Enter') {
+                        const command = commandInput.value;
+                        if (command.trim() === '') return;
+                        
+                        // 显示输入的命令
+                        const commandLine = document.createElement('div');
+                        commandLine.className = 'terminal-window';
+                        commandLine.innerHTML = `
+                            <div class="command-output">
+                                litao@digital-brutalism:~$ ${command}
+                            </div>
+                        `;
+                        outputContainer.appendChild(commandLine);
+                        
+                        // 处理命令并显示输出
+                        const output = processCommand(command);
+                        const outputDiv = document.createElement('div');
+                        outputDiv.innerHTML = output;
+                        outputContainer.appendChild(outputDiv);
+                        
+                        // 清空输入框
+                        commandInput.value = '';
+                        
+                        // 滚动到底部
+                        const terminalContainer = document.querySelector('.terminal-container');
+                        terminalContainer.scrollTop = terminalContainer.scrollHeight;
+                    }
+                });
+            }
+            
+            // 初始提示
+            setTimeout(() => {
+                if (commandInput) {
+                    commandInput.placeholder = "试试输入 'help' 查看可用命令";
+                }
+            }, 3000);
+            
+            // 页面加载时触发第一个页面的打字效果
+            const firstPage = document.querySelector('.page-content.active');
+            if (firstPage) {
+                showPageContent(firstPage);
+            }
+        });
+    </script>
+</body>
+</html>
